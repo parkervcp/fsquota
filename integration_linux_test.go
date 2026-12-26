@@ -90,8 +90,9 @@ func TestSetAndGetGroupQuota(t *testing.T) {
 	}
 
 	limits := fsquota.Limits{}
+	// Use a different hard limit from user 10000 to catch a read of the wrong quota type.
 	limits.Bytes.SetSoft(10 * 1024 * 1024)  // 10MiB soft limit
-	limits.Bytes.SetHard(500 * 1024 * 1024) // 500MiB hard limit
+	limits.Bytes.SetHard(400 * 1024 * 1024) // 400MiB hard limit
 	limits.Files.SetSoft(1000)              // 1000 files soft limit
 	limits.Files.SetHard(5000)              // 5000 files hard limit
 
@@ -100,18 +101,18 @@ func TestSetAndGetGroupQuota(t *testing.T) {
 		require.NoError(t, err)
 
 		assert.EqualValues(t, 10*1024*1024, quotaInfo.Bytes.GetSoft())
-		assert.EqualValues(t, 500*1024*1024, quotaInfo.Bytes.GetHard())
+		assert.EqualValues(t, 400*1024*1024, quotaInfo.Bytes.GetHard())
 		assert.EqualValues(t, 1000, quotaInfo.Files.GetSoft())
 		assert.EqualValues(t, 5000, quotaInfo.Files.GetHard())
 
-		// Retrieve the quota information again, testing GetUserQuota as well
+		// Retrieve the quota information again, testing GetGroupInfo as well
 		quotaInfo, err = fsquota.GetGroupInfo(testMountPointQuotasEnabled, testGroup)
 		require.NoError(t, err)
 		require.NotNil(t, quotaInfo)
 
 		// The values should still be the same, meaning the information was persisted to the filesystem
 		assert.EqualValues(t, 10*1024*1024, quotaInfo.Bytes.GetSoft())
-		assert.EqualValues(t, 500*1024*1024, quotaInfo.Bytes.GetHard())
+		assert.EqualValues(t, 400*1024*1024, quotaInfo.Bytes.GetHard())
 		assert.EqualValues(t, 1000, quotaInfo.Files.GetSoft())
 		assert.EqualValues(t, 5000, quotaInfo.Files.GetHard())
 	})
