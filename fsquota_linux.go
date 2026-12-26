@@ -50,7 +50,7 @@ func setQuota(t quotaCtlType, path string, idString string, limits *Limits) (inf
 		return
 	}
 
-	info, err = internalGetQuota(userQuota, device, id)
+	info, err = internalGetQuota(t, device, id)
 	return
 }
 
